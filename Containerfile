@@ -1,5 +1,5 @@
-ARG DEBIAN_VERSION=13.7
-ARG HERMES_VERSION=0.21.5
+ARG DEBIAN_VERSION=13.8
+ARG HERMES_VERSION=0.23.6
 
 
 FROM docker.io/gautada/hermes:${HERMES_VERSION}
@@ -16,9 +16,9 @@ LABEL org.opencontainers.image.license="Liscense"
 # ╭――――――――――――――――――╮
 # │ PACKAGES         │
 # ╰――――――――――――――――――╯
-# hadolint ignore=DL3016
+USER root
 RUN apt-get update \
- && apt-get --yes --no-install-recommends upgrade \
+ && apt-get upgrade --yes \
  && apt-get install --yes --no-install-recommends \
       gh podman shellcheck \
  && apt-get clean \
@@ -54,8 +54,18 @@ RUN ln -fsv /mnt/volumes/configuration/podman-connections.json \
 RUN podman --version && podman --remote system connection list
 
 # ╭――――――――――――――――――――╮
+# │ CONTRACT           │
+# ╰――――――――――――――――――――╯
+# validate-consumer greps the Containerfile source for these paths.
+# The binaries are inherited from the gautada/debian base via symlinks.
+# hadolint ignore=DL3059
+RUN test -x /usr/bin/container-test && test -x /usr/bin/container-version
+
+# ╭――――――――――――――――――――╮
 # │ CONFIG             │
 # ╰――――――――――――――――――――╯
 ENV HERMES_WRITE_SAFE_ROOT=/home/${USER}/.hermes
 WORKDIR /home/${USER}
 RUN chown -R ${USER}:${USER} /home/${USER}
+# hadolint ignore=DL3002
+USER root
