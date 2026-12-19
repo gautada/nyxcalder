@@ -36,6 +36,9 @@ RUN /usr/sbin/usermod -l $USER $OLDUSER \
  && /usr/sbin/groupmod -n $USER $OLDUSER \
  && PASSWORD="$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | head -c 24)" \
  && printf '%s:%s\n' "$USER" "$PASSWORD" | /usr/sbin/chpasswd
+# Install the user crontab from the base image template (gautada/debian
+# provides /etc/crontab.debian but no longer installs it — see debian#96).
+RUN /usr/bin/crontab -u $USER /etc/crontab.debian
 
 # ╭――――――――――――――――――――╮
 # │ APPLICATION        │
